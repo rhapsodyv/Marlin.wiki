@@ -2,13 +2,18 @@
   - [Marlin Core](#marlin-core)
     - [Sd2Card.cpp - SD using SPI (~OK)](#sd2cardcpp---sd-using-spi-ok)
     - [USB_FLASH_DRIVE_SUPPORT / MAX3421e (NOK)](#usb_flash_drive_support--max3421e-nok)
+    - [UHS_host/USB_HOST_SHIELD/USB_HOST_SHIELD.h (~OK)](#uhs_hostusb_host_shieldusb_host_shieldh-ok)
     - [Temperature sensor: MAX6675 (~OK)](#temperature-sensor-max6675-ok)
   - [TFDI eve touch ui (~OK)](#tfdi-eve-touch-ui-ok)
+  - [Marlin/src/HAL/STM32_F4_F7/STM32F7/TMC2660.cpp (OK)](#marlinsrchalstm32_f4_f7stm32f7tmc2660cpp-ok)
+  - [TFT (OK)](#tft-ok)
+  - [W25QXX (~OK)](#w25qxx-ok)
+  - [Stepper.cpp -> digipot_init (NOK NOK)](#steppercpp---digipot_init-nok-nok)
   - [LPC1768](#lpc1768)
     - [u8g_com_HAL_LPC1768_hw_spi_fn (NOK)](#u8g_com_hal_lpc1768_hw_spi_fn-nok)
   - [Libs](#libs)
     - [u8glib](#u8glib)
-    - [TMCStepper](#tmcstepper)
+    - [TMCStepper (~OK)](#tmcstepper-ok)
   - [HAL status](#hal-status)
     - [STM32F1 (~OK)](#stm32f1-ok)
     - [LPC1768](#lpc1768-1)
@@ -44,6 +49,12 @@ call spiBegin+spiInit ONLY ONCE in the init of the code
 
 `!!! don't call any begin or init to send/recv data !!!`
 
+### UHS_host/USB_HOST_SHIELD/USB_HOST_SHIELD.h (~OK)
+
+use global SPI object. Have its own SPISettings instance and use beginTransaction. (good)
+
+`!!! rely on global SPI object to select the correct spi device !!!`
+
 ### Temperature sensor: MAX6675 (~OK)
 
 uses spiXXXX functions available in HAL
@@ -58,6 +69,29 @@ rely on the spiInit to configure the correct spi paramenters (media player)
 use global SPI object. Have its own SPISettings instance and use beginTransaction. (good)
 
 `!!! rely on global SPI object to select the correct spi device !!!`
+
+## Marlin/src/HAL/STM32_F4_F7/STM32F7/TMC2660.cpp (OK)
+
+Uses its own SPIClass instance
+
+## TFT (OK)
+
+After the refactoring, all TFT and TOUCH io will be using its own SPIClass instance
+
+## W25QXX (~OK)
+
+Use global SPI object. Have its own `init` method that setup ALL spi parameters.
+
+`!!! it change the global SPI object and may conflit with others using that same object !!!`
+
+## Stepper.cpp -> digipot_init (NOK NOK)
+
+Use global SPI object.
+Don't have its own configs.
+Call SPI.begin only once in the init!
+Don't call begin before spi usage.
+
+`!!! Rely totally in the CURRENT global SPI instance !!!`
 
 
 ## LPC1768
@@ -75,7 +109,11 @@ call spiBegin+spiInit ONLY ONCE in the init of the LCD setup
 ### u8glib
 
 
-### TMCStepper
+### TMCStepper (~OK)
+
+use global SPI object. Have its own SPISettings instance and use beginTransaction. (good)
+
+`!!! rely on global SPI object to select the correct spi device !!!`
 
 
 ## HAL status
