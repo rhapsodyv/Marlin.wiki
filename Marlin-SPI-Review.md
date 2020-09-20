@@ -6,17 +6,18 @@
     - [Temperature sensor: MAX6675 (~OK)](#temperature-sensor-max6675-ok)
   - [TFDI eve touch ui (~OK)](#tfdi-eve-touch-ui-ok)
   - [Marlin/src/HAL/STM32_F4_F7/STM32F7/TMC2660.cpp (OK)](#marlinsrchalstm32_f4_f7stm32f7tmc2660cpp-ok)
-  - [TFT (OK)](#tft-ok)
+  - [TFT (OK??)](#tft-ok)
   - [W25QXX (~OK)](#w25qxx-ok)
   - [Stepper.cpp -> digipot_init (NOK NOK)](#steppercpp---digipot_init-nok-nok)
   - [LPC1768](#lpc1768)
     - [u8g_com_HAL_LPC1768_hw_spi_fn (NOK)](#u8g_com_hal_lpc1768_hw_spi_fn-nok)
   - [Libs](#libs)
-    - [u8glib](#u8glib)
+    - [U8glib-HAL (~OK)](#u8glib-hal-ok)
     - [TMCStepper (~OK)](#tmcstepper-ok)
   - [HAL status](#hal-status)
     - [STM32F1 (~OK)](#stm32f1-ok)
     - [LPC1768](#lpc1768-1)
+  - [Conclusions](#conclusions)
 
 # Marlin SPI Review
 
@@ -74,7 +75,7 @@ use global SPI object. Have its own SPISettings instance and use beginTransactio
 
 Uses its own SPIClass instance
 
-## TFT (OK)
+## TFT (OK??)
 
 After the refactoring, all TFT and TOUCH io will be using its own SPIClass instance
 
@@ -106,8 +107,12 @@ call spiBegin+spiInit ONLY ONCE in the init of the LCD setup
 
 ## Libs
 
-### u8glib
+### U8glib-HAL (~OK)
 
+use global SPI object. Have its own SPISettings instance and use beginTransaction. (good)
+Call beginTransaction for every byte in some cases. It could call beginTransaction in the SELECT command.
+
+`!!! rely on global SPI object to select the correct spi device !!!`
 
 ### TMCStepper (~OK)
 
@@ -129,3 +134,8 @@ spiInit function configure ALL spi parameters to the HAL default.
 `!!! problem: spiXXXX functions alter the SPI global object`
 
 ### LPC1768
+
+
+## Conclusions
+
+The most commom problem is rely in spiInit and the global SPI instance. It may break all the codes that rely in this methods, if we have two peripheral using diferent spi devices, both changing the global spi config.
