@@ -11,6 +11,9 @@
   - [Stepper.cpp -> digipot_init (NOK NOK)](#steppercpp---digipot_init-nok-nok)
   - [LPC1768](#lpc1768)
     - [u8g_com_HAL_LPC1768_hw_spi_fn (NOK)](#u8g_com_hal_lpc1768_hw_spi_fn-nok)
+    - [u8g_com_HAL_LPC1768_ST7920_hw_spi_fn (NOK)](#u8g_com_hal_lpc1768_st7920_hw_spi_fn-nok)
+  - [DUE](#due)
+    - [u8g_com_HAL_DUE_shared_hw_spi.cpp (NOK)](#u8g_com_hal_due_shared_hw_spicpp-nok)
   - [Libs](#libs)
     - [U8glib-HAL (~OK)](#u8glib-hal-ok)
     - [TMCStepper (~OK)](#tmcstepper-ok)
@@ -104,6 +107,21 @@ call spiBegin+spiInit ONLY ONCE in the init of the LCD setup
 
 `!!! don't call any begin or init to send data to LCD !!!`
 
+### u8g_com_HAL_LPC1768_ST7920_hw_spi_fn (NOK)
+
+uses spiXXXX functions available in HAL
+call spiBegin+spiInit ONLY ONCE in the init of the LCD setup
+
+`!!! don't call any begin or init to send data to LCD !!!`
+
+## DUE
+
+### u8g_com_HAL_DUE_shared_hw_spi.cpp (NOK)
+
+uses spiXXXX functions available in HAL
+call spiBegin+spiInit ONLY ONCE in the init of the LCD setup
+
+`!!! don't call any begin or init to send data to LCD !!!`
 
 ## Libs
 
