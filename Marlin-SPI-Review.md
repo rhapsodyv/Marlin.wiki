@@ -157,3 +157,5 @@ spiInit function configure ALL spi parameters to the HAL default.
 ## Conclusions
 
 The most commom problem is rely in spiInit and the global SPI instance. It may break all the codes that rely in this methods, if we have two peripheral using diferent spi devices, both changing the global spi config.
+
+For example: SD using SPI 1 and TMC (or U8Glib) using SPI 2 will not work, because the global SPI instance will point only to the SD spi, as the TMC/U8GLib don't change the spi device when using it...
