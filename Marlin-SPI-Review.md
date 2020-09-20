@@ -158,4 +158,8 @@ spiInit function configure ALL spi parameters to the HAL default.
 
 The most commom problem is rely in spiInit and the global SPI instance. It may break all the codes that rely in this methods, if we have two peripheral using diferent spi devices, both changing the global spi config.
 
+There're 3 or 4 places that are very problematics. But the main issue is about the current selected spi device.
+
+It's working now because seems all most common marlin setups uses the same spi device for the active peripheral. And it may explain the random complains about SD or other spi peripheral not working in some users setups.
+
 For example: SD using SPI 1 and TMC (or U8Glib) using SPI 2 will not work, because the global SPI instance will point only to the SD spi, as the TMC/U8GLib don't change the spi device when using it...
