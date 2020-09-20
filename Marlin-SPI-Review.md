@@ -15,6 +15,19 @@
 
 # Marlin SPI Review
 
+Marlin born with a few peripheral using SPI. But now, we have a lot of concurrent devices sharing SPI.
+
+For one SPI peripheral work, it needs prepare the spi device with ALL this parameters, before *each* spi usage:
+
+- SPI device
+- Speed
+- Bit Order
+- Data Mode
+
+A lot of current Marlin code rely upon HAL to configure the SPI. But it leads to a problem: the current HAL code only handles ONE spi device at time. So, the client code must ensure that the SPI is properly configure before the use.
+
+This review try to search for every spi usage to check if it's doing all the SPI setup before the use.
+
 ## Marlin Core
 
 ### Sd2Card.cpp - SD using SPI (~OK)
