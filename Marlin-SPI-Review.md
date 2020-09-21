@@ -239,3 +239,5 @@ Objective 2: Every fix for begin/init calls should be done using SPIClass
 Objective 3: Enhance the interface of the SPIClass
 
 Objective 4: Implement SPIClass for all HALs (we can start using the spiXXX funcions for that)
+
+Objective 5: Remove the global SPI instance, only enabling it for lib compatibilty.
