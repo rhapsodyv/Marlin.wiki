@@ -49,6 +49,7 @@ This review try to search for every spi usage to check if it's doing all the SPI
 ### Sd2Card.cpp - SD using SPI (~OK)
 
 uses spiXXXX functions available in HAL
+
 call spiInit before use the spi
 
 `!!! rely on the spiInit to configure ALL spi paramenters for SD !!! `
@@ -56,6 +57,7 @@ call spiInit before use the spi
 ### USB_FLASH_DRIVE_SUPPORT / MAX3421e (NOK)
 
 uses spiXXXX functions available in HAL
+
 call spiBegin+spiInit ONLY ONCE in the init of the code
 
 `!!! don't call any begin or init to send/recv data !!!`
@@ -69,6 +71,7 @@ use global SPI object. Have its own SPISettings instance and use beginTransactio
 ### Temperature sensor: MAX6675 (~OK)
 
 uses spiXXXX functions available in HAL
+
 call spiBegin+spiInit before use the spi
 
 `!!! rely on the spiInit to configure ALL spi paramenters !!!`
@@ -98,8 +101,11 @@ Use global SPI object. Have its own `init` method that setup ALL spi parameters.
 ## Stepper.cpp -> digipot_init (NOK NOK)
 
 Use global SPI object.
+
 Don't have its own configs.
+
 Call SPI.begin only once in the init!
+
 Don't call begin before spi usage.
 
 `!!! Rely totally in the CURRENT global SPI instance !!!`
@@ -107,8 +113,11 @@ Don't call begin before spi usage.
 ## Marlin/src/feature/dac/dac_dac084s085.cpp (NOK)
 
 use spiXXX functions.
+
 Don't call spiInit, only spiBegin
+
 Call SPI.begin only once in the init!
+
 Don't call begin before spi usage.
 
 `!!! don't call any begin or init to use SPI !!!`
@@ -118,6 +127,7 @@ Don't call begin before spi usage.
 ### u8g_com_HAL_LPC1768_hw_spi_fn (NOK)
 
 uses spiXXXX functions available in HAL
+
 call spiBegin+spiInit ONLY ONCE in the init of the LCD setup
 
 `!!! don't call any begin or init to send data to LCD !!!`
@@ -125,6 +135,7 @@ call spiBegin+spiInit ONLY ONCE in the init of the LCD setup
 ### u8g_com_HAL_LPC1768_ST7920_hw_spi_fn (NOK)
 
 uses spiXXXX functions available in HAL
+
 call spiBegin+spiInit ONLY ONCE in the init of the LCD setup
 
 `!!! don't call any begin or init to send data to LCD !!!`
@@ -136,6 +147,7 @@ spiBegin calls spiInit in DUE
 ### u8g_com_HAL_DUE_shared_hw_spi.cpp (NOK)
 
 uses spiXXXX functions available in HAL
+
 call spiBegin+spiInit ONLY ONCE in the init of the LCD setup
 
 `!!! don't call any begin or init to send data to LCD !!!`
@@ -143,28 +155,34 @@ call spiBegin+spiInit ONLY ONCE in the init of the LCD setup
 ## STM32
 
  - spiRec/spiRead/spiSend/etc call beginTransaction for every byte
+ - `!!! client code must call begin/end accordingly !!!`
 
 ## STM32_F4_F7
 
   - spiRec/spiRead/spiSend/etc call beginTransaction for every byte
+  - `!!! client code must call begin/end accordingly !!!`
 
 ## TEENSY31_32
 
 - spiRec/spiRead/spiSend/etc call beginTransaction for every byte
+- `!!! client code must call begin/end accordingly !!!`
 
 ## TEENSY35_36
 
 - spiRec/spiRead/spiSend/etc call beginTransaction for every byte
+- `!!! client code must call begin/end accordingly !!!`
 
 ## TEENSY40_41
 
 - spiRec/spiRead/spiSend/etc call beginTransaction for every byte
+- `!!! client code must call begin/end accordingly !!!`
 
 ## Libs
 
 ### U8glib-HAL (~OK)
 
 use global SPI object. Have its own SPISettings instance and use beginTransaction. (good)
+
 Call beginTransaction for every byte in some cases. It could call beginTransaction in the SELECT command.
 
 `!!! rely on global SPI object to select the correct SPI PORT !!!`
@@ -215,6 +233,9 @@ In resume, we have 3 types of problems:
 Having in mind that we cannot just change everything once and completely break Marlin, I suggest the following action plan:
 
 Objective 1: Remove all the spiXXXX functions in favor of the SPIClass.
+
 Objective 2: Every fix for begin/init calls should be done using SPIClass
+
 Objective 3: Enhance the interface of the SPIClass
+
 Objective 4: Implement SPIClass for all HALs (we can start using the spiXXX funcions for that)
