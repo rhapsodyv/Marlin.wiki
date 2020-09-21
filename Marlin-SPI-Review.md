@@ -24,16 +24,16 @@
 
 # Marlin SPI Review
 
-Marlin born with a few peripheral using SPI. But now, we have a lot of concurrent devices sharing SPI.
+Marlin born with a few devices using SPI. But now, we have a lot of concurrent devices sharing SPI.
 
-For one SPI peripheral work, it needs prepare the spi device with ALL this parameters, before *each* spi usage:
+For one SPI device work, it needs prepare a spi port with ALL this parameters, before *each* spi usage:
 
-- SPI device
+- SPI PORT
 - Speed
 - Bit Order
 - Data Mode
 
-A lot of current Marlin code rely upon HAL to configure the SPI. But it leads to a problem: the current HAL code only handles ONE spi device at time. So, the client code must ensure that the SPI is properly configure before the use.
+A lot of current Marlin code rely upon HAL to configure the SPI. But it leads to a problem: the current HAL code only handles ONE SPI PORT at time. So, the client code must ensure that the SPI is properly configured before the use and the corret SPI PORT is selected.
 
 This review try to search for every spi usage to check if it's doing all the SPI setup before the use.
 
@@ -57,7 +57,7 @@ call spiBegin+spiInit ONLY ONCE in the init of the code
 
 use global SPI object. Have its own SPISettings instance and use beginTransaction. (good)
 
-`!!! rely on global SPI object to select the correct spi device !!!`
+`!!! rely on global SPI object to select the correct SPI PORT !!!`
 
 ### Temperature sensor: MAX6675 (~OK)
 
@@ -72,7 +72,7 @@ rely on the spiInit to configure the correct spi paramenters (media player)
 
 use global SPI object. Have its own SPISettings instance and use beginTransaction. (good)
 
-`!!! rely on global SPI object to select the correct spi device !!!`
+`!!! rely on global SPI object to select the correct SPI PORT !!!`
 
 ## Marlin/src/HAL/STM32_F4_F7/STM32F7/TMC2660.cpp (OK)
 
@@ -130,20 +130,20 @@ call spiBegin+spiInit ONLY ONCE in the init of the LCD setup
 use global SPI object. Have its own SPISettings instance and use beginTransaction. (good)
 Call beginTransaction for every byte in some cases. It could call beginTransaction in the SELECT command.
 
-`!!! rely on global SPI object to select the correct spi device !!!`
+`!!! rely on global SPI object to select the correct SPI PORT !!!`
 
 ### TMCStepper (~OK)
 
 use global SPI object. Have its own SPISettings instance and use beginTransaction. (good)
 
-`!!! rely on global SPI object to select the correct spi device !!!`
+`!!! rely on global SPI object to select the correct SPI PORT !!!`
 
 
 ## HAL status
 
 As a lot of code rely upon spiInit function, here is the status of that function in each HAL.
 
-`!!! Note: the current spiXXXX functions ONLY works with ONE spi device !!!`
+`!!! Note: the current spiXXXX functions ONLY works with ONE SPI PORT !!!`
 
 ### STM32F1 (~OK)
 
@@ -156,10 +156,10 @@ spiInit function configure ALL spi parameters to the HAL default.
 
 ## Conclusions
 
-The most commom problem is rely in spiInit and the global SPI instance. It may break all the codes that rely in this methods, if we have two peripheral using diferent spi devices, both changing the global spi config.
+The most commom problem is rely in spiInit and the global SPI instance. It may break all the codes that rely in this methods, if we have two peripheral using diferent SPI PORTs, both changing the global spi config.
 
-There're 3 or 4 places that are very problematics. But the main issue is about the current selected spi device.
+There're 3 or 4 places that are very problematics. But the main issue is about the current selected SPI PORT.
 
-It's working now because seems all most common marlin setups uses the same spi device for the active peripheral. And it may explain the random complains about SD or other spi peripheral not working in some users setups.
+It's working now because seems all most common marlin setups uses the same SPI PORT for the active peripheral. And it may explain the random complains about SD or other spi peripheral not working in some users setups.
 
-For example: SD using SPI 1 and TMC (or U8Glib) using SPI 2 will not work, because the global SPI instance will point only to the SD spi, as the TMC/U8GLib don't change the spi device when using it...
+For example: SD using SPI 1 and TMC (or U8Glib) using SPI 2 will not work, because the global SPI instance will point only to the SD spi, as the TMC/U8GLib don't change the SPI PORT when using it...
