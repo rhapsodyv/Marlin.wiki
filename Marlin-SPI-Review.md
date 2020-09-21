@@ -9,11 +9,17 @@
   - [TFT (OK??)](#tft-ok)
   - [W25QXX (~OK)](#w25qxx-ok)
   - [Stepper.cpp -> digipot_init (NOK NOK)](#steppercpp---digipot_init-nok-nok)
+  - [Marlin/src/feature/dac/dac_dac084s085.cpp (NOK)](#marlinsrcfeaturedacdac_dac084s085cpp-nok)
   - [LPC1768](#lpc1768)
     - [u8g_com_HAL_LPC1768_hw_spi_fn (NOK)](#u8g_com_hal_lpc1768_hw_spi_fn-nok)
     - [u8g_com_HAL_LPC1768_ST7920_hw_spi_fn (NOK)](#u8g_com_hal_lpc1768_st7920_hw_spi_fn-nok)
   - [DUE](#due)
     - [u8g_com_HAL_DUE_shared_hw_spi.cpp (NOK)](#u8g_com_hal_due_shared_hw_spicpp-nok)
+  - [STM32](#stm32)
+  - [STM32_F4_F7](#stm32_f4_f7)
+  - [TEENSY31_32](#teensy31_32)
+  - [TEENSY35_36](#teensy35_36)
+  - [TEENSY40_41](#teensy40_41)
   - [Libs](#libs)
     - [U8glib-HAL (~OK)](#u8glib-hal-ok)
     - [TMCStepper (~OK)](#tmcstepper-ok)
@@ -21,6 +27,7 @@
     - [STM32F1 (~OK)](#stm32f1-ok)
     - [LPC1768](#lpc1768-1)
   - [Conclusions](#conclusions)
+  - [How to Fix](#how-to-fix)
 
 # Marlin SPI Review
 
@@ -97,6 +104,14 @@ Don't call begin before spi usage.
 
 `!!! Rely totally in the CURRENT global SPI instance !!!`
 
+## Marlin/src/feature/dac/dac_dac084s085.cpp (NOK)
+
+use spiXXX functions.
+Don't call spiInit, only spiBegin
+Call SPI.begin only once in the init!
+Don't call begin before spi usage.
+
+`!!! don't call any begin or init to use SPI !!!`
 
 ## LPC1768
 
@@ -116,12 +131,34 @@ call spiBegin+spiInit ONLY ONCE in the init of the LCD setup
 
 ## DUE
 
+spiBegin calls spiInit in DUE
+
 ### u8g_com_HAL_DUE_shared_hw_spi.cpp (NOK)
 
 uses spiXXXX functions available in HAL
 call spiBegin+spiInit ONLY ONCE in the init of the LCD setup
 
 `!!! don't call any begin or init to send data to LCD !!!`
+
+## STM32
+
+ - spiRec/spiRead/spiSend/etc call beginTransaction for every byte
+
+## STM32_F4_F7
+
+  - spiRec/spiRead/spiSend/etc call beginTransaction for every byte
+
+## TEENSY31_32
+
+- spiRec/spiRead/spiSend/etc call beginTransaction for every byte
+
+## TEENSY35_36
+
+- spiRec/spiRead/spiSend/etc call beginTransaction for every byte
+
+## TEENSY40_41
+
+- spiRec/spiRead/spiSend/etc call beginTransaction for every byte
 
 ## Libs
 
@@ -163,3 +200,21 @@ There're 3 or 4 places that are very problematics. But the main issue is about t
 It's working now because seems all most common marlin setups uses the same SPI PORT for the active peripheral. And it may explain the random complains about SD or other spi peripheral not working in some users setups.
 
 For example: SD using SPI 1 and TMC (or U8Glib) using SPI 2 will not work, because the global SPI instance will point only to the SD spi, as the TMC/U8GLib don't change the SPI PORT when using it...
+
+In resume, we have 3 types of problems:
+
+1 - Wrong/missing/incomplete/unneeded begin/init calls (high problematic)
+
+2 - Almost no handling of different SPI PORT (medium)
+
+3 - We have 2 APIs to use SPI: SPIClass (SPI global object) and spiXXXX functions. It lead to a very confusing code and errors. (low)
+
+
+## How to Fix
+
+Having in mind that we cannot just change everything once and completely break Marlin, I suggest the following action plan:
+
+Objective 1: Remove all the spiXXXX functions in favor of the SPIClass.
+Objective 2: Every fix for begin/init calls should be done using SPIClass
+Objective 3: Enhance the interface of the SPIClass
+Objective 4: Implement SPIClass for all HALs (we can start using the spiXXX funcions for that)
